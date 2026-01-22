@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学习进度追踪 (诊断版)</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f5f7fa; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .card {
+            background: white; border-radius: 12px; padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px;
+        }
+        .progress-bg { background: #eee; height: 8px; border-radius: 4px; overflow: hidden; margin: 15px 0; }
+        .progress-fill { background: #3498db; height: 100%; width: 0%; transition: width 0.3s; }
+        .btn {
+            display: block; width: 100%; background: #3498db; color: white;
+            text-align: center; padding: 10px 0; border-radius: 6px;
+            text-decoration: none; margin-top: 10px;
+        }
+        /* 诊断信息样式 */
+        .debug-box {
+            background: #333; color: #0f0; padding: 15px;
+            border-radius: 8px; font-family: monospace; font-size: 12px;
+            margin-bottom: 20px; white-space: pre-wrap; display: none; /* 默认隐藏 */
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 style="text-align:center">📺 我的课程进度</h2>
+
+    <button onclick="document.getElementById('debug').style.display='block'" style="margin-bottom:10px; font-size:12px;">🛠️ 显示原始数据(调试用)</button>
+    <div id="debug" class="debug-box">正在连接服务器...</div>
+
+    <div id="course-list">加载中...</div>
+</div>
+
+<script>
+    // 强制不缓存：加一个时间戳参数 ?t=...
+    fetch('http://127.0.0.1:8899/api/history?t=' + Date.now())
+        .then(response => response.json())
+        .then(data => {
+            const listEl = document.getElementById('course-list');
+            const debugEl = document.getElementById('debug');
+
+            // 1. 把服务器返回的原始数据直接印出来，看看是不是真的有问题
+            debugEl.innerText = "【服务器原始响应】:\n" + JSON.stringify(data, null, 2);
+            listEl.innerHTML = '';
+
+            if (data.length === 0) {
+                listEl.innerHTML = '<div style="text-align:center">暂无记录</div>';
+                return;
+            }
+
+            data.forEach(item => {
+                // --- 强力纠错区 ---
+                // 不管服务器给什么，我都先把它当数字处理
+                let progress = parseFloat(item.progress);
+                let total = parseFloat(item.total);
+
+                // 如果真的读不到，强制设为 0，防止 NaN 刷屏
+                if (isNaN(progress)) progress = 0;
+                if (isNaN(total)) total = 0;
+
+                // 计算百分比
+                let percent = (total > 0) ? ((progress / total) * 100).toFixed(1) : "0.0";
+
+                // 时间格式化
+                const fmt = (s) => {
+                    if (s === 0) return "00:00";
+                    const m = Math.floor(s / 60);
+                    const sec = Math.floor(s % 60);
+                    return `${m}:${sec.toString().padStart(2, '0')}`;
+                };
+                // ------------------
+
+                const separator = item.url.includes('?') ? '&' : '?';
+                const link = `${item.url}${separator}t=${Math.floor(progress)}`;
+
+                listEl.innerHTML += `
+                    <div class="card">
+                        <h3 style="margin:0 0 10px 0; font-size:16px;">${item.title}</h3>
+                        <div class="progress-bg">
+                            <div class="progress-fill" style="width: ${percent}%"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:12px; color:#666;">
+                            <span>已看: ${fmt(progress)} / ${fmt(total)}</span>
+                            <span>${percent}%</span>
+                        </div>
+                        <a href="${link}" target="_blank" class="btn">▶ 继续观看</a>
+                    </div>
+                `;
+            });
+        })
+        .catch(err => {
+            document.getElementById('debug').style.display = 'block';
+            document.getElementById('debug').innerText = "❌ 连接失败:\n" + err;
+        });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "学习进度悬浮球",
+  "version": "4.0",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "*://*.bilibili.com/*",
+    "*://*.youtube.com/*",
+    "https://api.bilibili.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["*://*.bilibili.com/*", "*://*.youtube.com/*"],
+      "js": ["content.js"],
+      "css": ["style.css"],
+      "run_at": "document_end"
+    }
+  ]
+}
