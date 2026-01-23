@@ -131,27 +131,38 @@
 * **分类管理**：点击左侧 "新建分类"，将不同课程移动到 "编程"、"数学" 或 "英语" 分组中。
 * **数据安全**：在 "设置" 页面，定期点击 **"导出数据"** 生成 JSON 备份。重装系统也不怕丢失学习记录。
 
+### 场景五：手动修正进度
+如果需要在不看视频的情况下手动标记进度：
+1.  进入课程详情页。
+2.  在“全集进度”区域，鼠标**右键点击**代表分P的小方格。
+3.  在弹出的菜单中选择 **“设为已看”** 或 **“重置进度”**。
+
 ---
 
 ## TODO List
 
 - [ ] 搞个软件图标
-- [ ] 在程序中可手动更改视频进度
-- [ ] 插件利用浏览器缓存暂存数据，不打开软件也能记录
+- [x] 在程序中可手动更改视频进度
+- [x] 插件利用浏览器缓存暂存数据，不打开软件也能记录
+- [x] 浏览器插件悬浮窗支持拖拽和最小化
+- [x] 浏览器图标弹出快捷开关
 
 ## 项目结构
 
 ```text
 StudyTracker/
-├── software/              # 桌面端主程序
-│   ├── app.py             # Flask 后端 + PyWebview 壳
-│   ├── dashboard.html     # 前端界面 (SPA)
-│   ├── requirements.txt   # Python 依赖列表
-│   └── study_data.db      # SQLite 数据库 (自动生成)
-├── extension/             # 浏览器插件源码
-│   ├── manifest.json      # 插件配置
-│   ├── content.js         # 核心抓取逻辑
-│   └── style.css          # 悬浮窗样式
+├── software/              # 桌面端主程序 (Flask + PyWebview)
+│   ├── app.py             # 后端 API 与主逻辑
+│   ├── dashboard.html     # 前端单页应用界面
+│   ├── requirements.txt   # Python 依赖
+│   └── study_data.db      # SQLite 数据库 (运行后生成)
+├── extension/             # 浏览器插件源码 (Manifest V3)
+│   ├── manifest.json      # 插件配置文件
+│   ├── background.js      # 后台服务 Worker (处理图标点击等)
+│   ├── content.js         # 内容脚本 (核心抓取、UI注入与交互逻辑)
+│   ├── popup.html         # 浏览器图标点击弹窗界面
+│   ├── popup.js           # 弹窗逻辑控制
+│   └── popup.css          # 弹窗样式表
 └── readme.md              # 只是一个readme
 ```
 

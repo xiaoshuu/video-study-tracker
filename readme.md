@@ -138,14 +138,17 @@ If you want to add a course to your backlog before watching:
 * **Categorization**: Click "New Category" on the sidebar to move courses into groups like "Coding", "Math", or "English".
 * **Data Security**: In the "Settings" page, click **"Export Data"** regularly to generate a JSON backup. Your records are safe even if you reinstall your OS.
 
+### Scenario 5: Manual Progress Correction 
+To manually mark progress without watching:
+1.  Go to the course detail page.
+2.  **Right-click** on the small square representing an episode in the "Full Progress" section.
+3.  Select **"Mark as Done"** or **"Reset Progress"** from the context menu.
+
 ---
 
 ## TODO List
 
-- [ ] Design a dedicated software icon.
-- [ ] Allow manual modification of video progress within the app.
-- [ ] Implement browser caching for the extension to store data temporarily when the software is closed.
-- [ ] Support English.
+- [ ] Add english support.
 
 ---
 
@@ -153,13 +156,22 @@ If you want to add a course to your backlog before watching:
 
 ```text
 StudyTracker/
-├── software/              # Desktop Application Main Program
-│   ├── app.py             # Flask Backend + PyWebview Shell
-│   ├── dashboard.html     # Frontend Interface (SPA)
+├── software/              # Desktop Application (Flask + PyWebview)
+│   ├── app.py             # Backend API & Main Logic
+│   ├── dashboard.html     # Frontend SPA Interface
 │   ├── requirements.txt   # Python Dependencies
-│   └── study_data.db      # SQLite Database (Auto-generated)
-├── extension/             # Browser Extension Source Code
+│   └── study_data.db      # SQLite Database (Generated on run)
+├── extension/             # Browser Extension Source (Manifest V3)
 │   ├── manifest.json      # Extension Configuration
-│   ├── content.js         # Core Tracking Logic
-│   └── style.css          # Floating Overlay Styles
+│   ├── background.js      # Background Service Worker (Handles icon clicks, etc.)
+│   ├── content.js         # Content Script (Core scraping, UI injection & interaction)
+│   ├── popup.html         # Browser toolbar icon popup interface
+│   ├── popup.js           # Popup logic control
+│   └── popup.css          # Popup styles
 └── readme.md              # Project Documentation
+
+## Contributing
+Issues and Pull Requests are welcome! If you find specific Bilibili/YouTube links that aren't recognized, please attach the link in an Issue.
+
+## License
+This project is open-sourced under the MIT License.

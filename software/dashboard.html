@@ -13,7 +13,7 @@
     <style>
         :root { --primary: #6c5ce7; --bg: #f5f6fa; --text: #2f3542; --sidebar: #2d3436; --danger: #e17055; --success: #00b894; }
         body { margin: 0; font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; overflow: hidden; }
-
+        
         .sidebar { width: 220px; background: var(--sidebar); color: white; display: flex; flex-direction: column; padding: 20px; flex-shrink: 0; }
         .logo { font-size: 20px; font-weight: bold; margin-bottom: 40px; display: flex; align-items: center; gap: 10px; }
         .nav-item { padding: 12px 15px; cursor: pointer; border-radius: 8px; margin-bottom: 8px; opacity: 0.7; transition: 0.2s; display: flex; align-items: center; gap: 10px; }
@@ -45,26 +45,18 @@
         .header-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex-shrink: 0; }
         .detail-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 
-        /* 🌟 进度条方块 (移除了CSS Tooltip，改为JS事件) */
+        /* 进度条方块 */
         .parts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(35px, 1fr)); gap: 6px; }
         .part-block { height: 10px; background: #dfe6e9; border-radius: 3px; cursor: pointer; position: relative; transition: 0.1s; }
         .part-block.done { background: #00b894; } .part-block.watching { background: #fdcb6e; }
         .part-block:hover { transform: scale(1.3); z-index: 10; border: 1px solid #aaa; }
 
-        /* 🌟 全局 JS Tooltip */
-        #global-tooltip {
-            position: fixed;
-            background: #2d3436; color: white; padding: 6px 12px; border-radius: 6px; font-size: 11px;
-            white-space: nowrap; pointer-events: none; z-index: 9999; display: none;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3); transform: translate(-50%, -100%); margin-top: -10px;
-        }
-
-        /* 🌟 Toast 通知 */
+        /* 全局组件 */
+        #global-tooltip { position: fixed; background: #2d3436; color: white; padding: 6px 12px; border-radius: 6px; font-size: 11px; white-space: nowrap; pointer-events: none; z-index: 9999; display: none; box-shadow: 0 4px 10px rgba(0,0,0,0.3); transform: translate(-50%, -100%); margin-top: -10px; }
         #toast-container { position: fixed; top: 30px; left: 50%; transform: translateX(-50%); z-index: 10000; display: flex; flex-direction: column; gap: 10px; }
         .toast { background: white; padding: 12px 25px; border-radius: 50px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 10px; font-size: 14px; animation: slideIn 0.3s ease-out; border-left: 5px solid #ccc; }
         .toast.success { border-color: var(--success); } .toast.error { border-color: var(--danger); }
-        .toast i { font-size: 16px; }
-        .toast.success i { color: var(--success); } .toast.error i { color: var(--danger); }
+        .toast i { font-size: 16px; } .toast.success i { color: var(--success); } .toast.error i { color: var(--danger); }
         @keyframes slideIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
 
@@ -76,6 +68,18 @@
         .form-group label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px; }
         .form-group input, .form-group textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
         .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+        /* 🌟 新增：右键菜单样式 */
+        #context-menu {
+            position: fixed; z-index: 10000; width: 120px;
+            background: white; border-radius: 6px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 5px 0; display: none; border: 1px solid #eee;
+        }
+        .context-menu-item {
+            padding: 8px 15px; font-size: 13px; cursor: pointer; color: #333; display: flex; align-items: center; gap: 8px;
+        }
+        .context-menu-item:hover { background: #f5f6fa; color: var(--primary); }
+        .context-menu-item i { font-size: 12px; width: 15px; text-align: center;}
 
         /* 其他 */
         .note-item { border-bottom: 1px solid #f1f1f1; padding: 20px 0; font-size: 14px; }
@@ -106,6 +110,7 @@
 
     <div id="toast-container"></div>
     <div id="global-tooltip"></div>
+    <div id="context-menu"></div>
 
     <div class="sidebar">
         <div class="logo"><i class="fas fa-cube"></i> 学习空间</div>
@@ -118,13 +123,13 @@
         </div>
     </div>
 
-    <div class="main">
+    <div class="main" onclick="hideContextMenu()">
         <div id="view-home" class="view-section active">
             <div class="card">
-                <h3 style="margin-top:0; margin-bottom:15px; font-size:16px;">学习热力图 (近3个月)</h3>
+                <h3 style="margin-top:0; margin-bottom:15px; font-size:16px;">🔥 学习热力图 (近3个月)</h3>
                 <div class="heatmap-grid" id="heatmap-container"></div>
             </div>
-            <h2 style="margin-top:0;">我的课程</h2>
+            <h2 style="margin-top:0;">👋 我的课程</h2>
             <div id="home-container"></div>
         </div>
 
@@ -178,7 +183,7 @@
 
         marked.setOptions({ breaks: true, gfm: true });
 
-        // 🌟 Toast 消息提示
+        // Toast 消息提示
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -192,7 +197,7 @@
             }, 3000);
         }
 
-        // 🌟 全局 Tooltip 逻辑
+        // 全局 Tooltip 逻辑
         const tooltipEl = document.getElementById('global-tooltip');
         function showTooltip(e, text) {
             tooltipEl.innerText = text;
@@ -205,8 +210,42 @@
             tooltipEl.style.top = (e.clientY - 10) + 'px';
         }
 
+        // 🌟 新增：右键菜单逻辑
+        const contextMenu = document.getElementById('context-menu');
+        function showPartContextMenu(e, sid, pIdx) {
+            e.preventDefault(); // 阻止默认浏览器右键菜单
+            contextMenu.innerHTML = `
+                <div class="context-menu-item" onclick="submitManualProgress('${sid}', ${pIdx}, 'mark_done')"><i class="fas fa-check" style="color:var(--success)"></i> 设为已看</div>
+                <div class="context-menu-item" onclick="submitManualProgress('${sid}', ${pIdx}, 'mark_reset')"><i class="fas fa-undo" style="color:var(--danger)"></i> 重置进度</div>
+            `;
+            contextMenu.style.display = 'block';
+            contextMenu.style.left = e.clientX + 'px';
+            contextMenu.style.top = e.clientY + 'px';
+        }
+        function hideContextMenu() {
+            contextMenu.style.display = 'none';
+        }
+        async function submitManualProgress(sid, pIdx, action) {
+            hideContextMenu();
+            try {
+                const res = await fetch('/api/manual_update_progress', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ series_id: sid, p_index: pIdx, action: action })
+                });
+                const d = await res.json();
+                if (d.status === 'ok') {
+                    showToast(action === 'mark_done' ? '已标记为看完' : '进度已重置');
+                    init(); // 刷新数据
+                } else { showToast("操作失败", 'error'); }
+            } catch(e) { showToast("请求失败", 'error'); }
+        }
+
+
         async function init() {
             if (isEditing) return;
+            // 如果右键菜单显示中，暂不刷新，防止菜单消失
+            if (contextMenu.style.display === 'block') return;
+
             const res = await fetch('/api/data');
             allData = await res.json();
             const detailView = document.getElementById('view-detail');
@@ -238,15 +277,15 @@
 
             let partsHtml = '';
             course.parts.forEach(p => {
-                const pct = p.current_time / (p.total_duration || 1);
-                let status = pct > 0.9 ? 'done' : (pct > 0.05 ? 'watching' : '');
-                const tip = `P${p.p_index}: ${p.p_title}`;
+                const pct = p.total_duration > 0 ? p.current_time / p.total_duration : (p.current_time > 0 ? 1 : 0);
+                let status = pct >= 0.95 ? 'done' : (pct > 0.05 ? 'watching' : '');
+                const tip = `P${p.p_index}: ${p.p_title} (${(pct*100).toFixed(0)}%)`;
                 let link = p.url;
                 if (!link) link = course.series_id.startsWith('YT_') ? `https://www.youtube.com/watch?v=${p.bvid||''}` : `https://www.bilibili.com/video/${course.series_id}?p=${p.p_index}`;
-                if (pct > 0 && pct < 0.9 && !link.includes('t=')) link += (link.includes('?') ? '&' : '?') + `t=${Math.floor(p.current_time)}`;
+                if (pct > 0 && pct < 0.95 && !link.includes('t=')) link += (link.includes('?') ? '&' : '?') + `t=${Math.floor(p.current_time)}`;
 
-                // 🌟 使用 onmousemove 代替 CSS hover
-                partsHtml += `<div class="part-block ${status}" onclick="window.open('${link}')" onmouseenter="showTooltip(event, '${tip}')" onmouseleave="hideTooltip()" onmousemove="moveTooltip(event)"></div>`;
+                // 🌟 修改：添加 oncontextmenu 事件支持右键菜单
+                partsHtml += `<div class="part-block ${status}" onclick="window.open('${link}')" oncontextmenu="showPartContextMenu(event, '${course.series_id}', ${p.p_index}); return false;" onmouseenter="showTooltip(event, '${tip}')" onmouseleave="hideTooltip()" onmousemove="moveTooltip(event)"></div>`;
             });
 
             let notesHtml = '';
@@ -287,7 +326,7 @@
                     </div>
                 </div>
                 <div class="detail-layout">
-                    <div class="card parts-wrapper"><h4>全集进度 (${course.parts.filter(p=>p.current_time/p.total_duration>0.9).length}/${course.total_episodes})</h4><div class="parts-grid">${partsHtml}</div></div>
+                    <div class="card parts-wrapper"><h4>全集进度 (${course.parts.filter(p=>(p.total_duration>0?p.current_time/p.total_duration:p.current_time)>0.95).length}/${course.total_episodes}) <span style="font-size:12px;color:#999;font-weight:normal;">(右键点击格子修改进度)</span></h4><div class="parts-grid">${partsHtml}</div></div>
                     <div class="card notes-wrapper"><h4>📝 课程笔记</h4>${notesHtml}</div>
                 </div>
             `;
@@ -346,19 +385,18 @@
         async function importData(input) { if (!input.files[0]) return; const fd = new FormData(); fd.append('file', input.files[0]); if(confirm("导入覆盖？")) { const res = await fetch('/api/import_data', { method:'POST', body:fd }); showToast("导入完成"); setTimeout(()=>location.reload(), 1000); } }
         function copyNotesMarkdown(sid) { const c=allData.courses.find(x=>x.series_id===sid); let md=`# ${c.title}\n`; c.notes.forEach(n=>{ md+=`- [${new Date(n.timestamp*1000).toISOString().substr(11,8)}](${n.url||''}): ${n.content}\n`; }); navigator.clipboard.writeText(md).then(()=>showToast("已复制到剪贴板")); }
         async function deleteCourse(sid) { if(confirm("删课？")) { await fetch('/api/delete_course', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({series_id:sid}) }); showView('home'); init(); showToast('课程已删除'); } }
-        async function renderHeatmap() {
-            const res = await fetch('/api/stats_analysis'); const data = await res.json(); const map=data.heatmap||{}; const el=document.getElementById('heatmap-container'); el.innerHTML=''; const today=new Date();
-            for(let i=90;i>=0;i--){
-                const d=new Date(); d.setDate(today.getDate()-i); const s=d.toISOString().split('T')[0]; const v=map[s]||0; let l='level-0'; if(v>45)l='level-3';else if(v>15)l='level-2';else if(v>0)l='level-1';
-                const div=document.createElement('div'); div.className=`heatmap-day ${l}`;
-                // Tooltip 事件绑定
+        async function renderHeatmap() { 
+            const res = await fetch('/api/stats_analysis'); const data = await res.json(); const map=data.heatmap||{}; const el=document.getElementById('heatmap-container'); el.innerHTML=''; const today=new Date(); 
+            for(let i=90;i>=0;i--){ 
+                const d=new Date(); d.setDate(today.getDate()-i); const s=d.toISOString().split('T')[0]; const v=map[s]||0; let l='level-0'; if(v>45)l='level-3';else if(v>15)l='level-2';else if(v>0)l='level-1'; 
+                const div=document.createElement('div'); div.className=`heatmap-day ${l}`; 
                 div.onmouseenter = (e) => showTooltip(e, `${s}: ${v}分钟`);
                 div.onmouseleave = hideTooltip;
                 div.onmousemove = moveTooltip;
-                el.appendChild(div);
-            }
+                el.appendChild(div); 
+            } 
         }
-        function renderHome() { const el=document.getElementById('home-container'); el.innerHTML=''; allData.groups.forEach(g=>{ const cs=allData.courses.filter(c=>c.group_id===g.id); if(cs.length===0 && g.id!==0)return; let html=''; cs.forEach(c=>{ const t=c.total_episodes||0; const w=c.parts.filter(p=>p.current_time/p.total_duration>0.9).length; const pct=t>0?((w/t)*100).toFixed(0):0; html+=`<div class="mini-card" onclick="openDetail('${c.series_id}',true)"><div class="mc-title" title="${c.title}">${c.title}</div><div class="mc-meta"><span>${w}/${t}集</span><span style="color:var(--primary)">${pct}%</span></div><div style="height:4px;background:#eee;margin-top:10px;"><div style="width:${pct}%;height:100%;background:var(--primary);"></div></div></div>`; }); el.innerHTML+=`<div class="category-box"><div class="category-header">${g.name}</div><div class="course-grid">${html}</div></div>`; }); }
+        function renderHome() { const el=document.getElementById('home-container'); el.innerHTML=''; allData.groups.forEach(g=>{ const cs=allData.courses.filter(c=>c.group_id===g.id); if(cs.length===0 && g.id!==0)return; let html=''; cs.forEach(c=>{ const t=c.total_episodes||0; const w=c.parts.filter(p=>(p.total_duration>0?p.current_time/p.total_duration:p.current_time)>0.95).length; const pct=t>0?((w/t)*100).toFixed(0):0; html+=`<div class="mini-card" onclick="openDetail('${c.series_id}',true)"><div class="mc-title" title="${c.title}">${c.title}</div><div class="mc-meta"><span>${w}/${t}集</span><span style="color:var(--primary)">${pct}%</span></div><div style="height:4px;background:#eee;margin-top:10px;"><div style="width:${pct}%;height:100%;background:var(--primary);"></div></div></div>`; }); el.innerHTML+=`<div class="category-box"><div class="category-header">${g.name}</div><div class="course-grid">${html}</div></div>`; }); }
         async function loadStats() { const res=await fetch('/api/stats_analysis'); const d=await res.json(); if(trendChart)trendChart.destroy(); trendChart=new Chart(document.getElementById('trendChart'),{type:'line',data:{labels:d.trend.dates,datasets:[{label:'专注',data:d.trend.values,borderColor:'#6c5ce7',backgroundColor:'rgba(108,92,231,0.1)',fill:true}]}}); if(pieChart)pieChart.destroy(); pieChart=new Chart(document.getElementById('pieChart'),{type:'doughnut',data:{labels:d.pie.labels,datasets:[{data:d.pie.values,backgroundColor:['#6c5ce7','#00b894','#fdcb6e']}]}}); }
         async function createGroup() { const n=prompt("分类名:"); if(n) { await fetch('/api/add_group', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:n}) }); init(); showToast('分类已创建'); } }
         async function updateGroup(sid,gid) { await fetch('/api/update_group', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({series_id:sid, group_id:gid}) }); init(); showToast('分类已更新'); }

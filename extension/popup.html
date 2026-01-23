@@ -1,22 +1,25 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <meta charset="utf-8">
-    <style>
-        body { width: 200px; padding: 15px; font-family: "Microsoft YaHei", sans-serif; text-align: center; }
-        h3 { margin: 0 0 15px 0; color: #333; }
-        button {
-            width: 100%; padding: 10px; border: none; border-radius: 6px; cursor: pointer;
-            color: white; font-size: 14px; font-weight: bold; margin-bottom: 10px;
-        }
-        .status { font-size: 12px; display: block; }
-    </style>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-    <h3>🧠 学习模式</h3>
-    <button id="toggleBtn">初始化中...</button>
-    <span id="statusText" class="status">读取中...</span>
-
-    <script src="popup.js"></script>
+  <div class="container">
+    <div class="header">
+      <div class=" title">📚 学习追踪扩展</div>
+    </div>
+    <div class="menu-item">
+      <span>在此网站上启用</span>
+      <label class="switch">
+        <input type="checkbox" id="globalToggle" checked>
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="footer">
+      Study Tracker v1.2
+    </div>
+  </div>
+  <script src="popup.js"></script>
 </body>
 </html>

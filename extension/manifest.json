@@ -1,19 +1,31 @@
 {
   "manifest_version": 3,
-  "name": "学习进度悬浮球",
-  "version": "4.0",
-  "permissions": ["storage"],
-  "host_permissions": [
-    "*://*.bilibili.com/*",
-    "*://*.youtube.com/*",
-    "https://api.bilibili.com/*"
+  "name": "Bilibili/YouTube Study Tracker",
+  "version": "1.2",
+  "description": "你的本地化学习矩阵。自动追踪进度，沉浸式笔记。",
+  "permissions": [
+    "storage",
+    "activeTab"
   ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    // 🌟 核心修改：指定点击图标时弹出的页面
+    "default_popup": "popup.html",
+    "default_title": "学习空间设置"
+  },
   "content_scripts": [
     {
-      "matches": ["*://*.bilibili.com/*", "*://*.youtube.com/*"],
+      "matches": [
+        "*://www.bilibili.com/video/*",
+        "*://www.youtube.com/watch*"
+      ],
       "js": ["content.js"],
-      "css": ["style.css"],
       "run_at": "document_end"
     }
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8899/*"
   ]
 }

@@ -121,7 +121,7 @@ server = Flask(__name__)
 CORS(server)
 
 
-# --- 🌟 升级：抓取 B站 标题 + 分P列表 ---
+# --- 升级：抓取 B站 标题 + 分P列表 ---
 def fetch_bilibili_data(bvid):
     try:
         url = f"https://api.bilibili.com/x/web-interface/view?bvid={bvid}"
@@ -145,7 +145,7 @@ def fetch_bilibili_data(bvid):
     return None
 
 
-# --- 手动添加课程接口 (逻辑增强) ---
+# --- 手动添加课程接口 ---
 @server.route('/api/manual_add_course', methods=['POST'])
 def manual_add_course():
     url = request.json.get('url', '').strip()
@@ -200,7 +200,7 @@ def manual_add_course():
             "INSERT OR IGNORE INTO courses (series_id, title, platform, last_updated, group_id, tags) VALUES (?, ?, ?, ?, 0, '')",
             (sid, title, platform, now))
 
-        # 🌟 插入分P数据 (如果有抓取到)
+        # 插入分P数据 (如果有抓取到)
         for page in fetched_pages:
             video_url = f"https://www.bilibili.com/video/{sid}?p={page['p_index']}"
             c.execute("""
@@ -217,8 +217,6 @@ def manual_add_course():
     finally:
         conn.close()
 
-
-# --- 其他接口保持不变 (直接保留原代码) ---
 @server.route('/api/data')
 def get_data():
     conn = sqlite3.connect(DB_FILE);
@@ -261,6 +259,41 @@ def update_course_meta():
     conn.commit();
     conn.close();
     return jsonify({"status": "ok"})
+
+# --- 手动更新分P进度接口 ---
+@server.route('/api/manual_update_progress', methods=['POST'])
+def manual_update_progress():
+    data = request.json
+    sid = data.get('series_id')
+    p_idx = data.get('p_index')
+    action = data.get('action') # 'mark_done' (设为已看) 或 'mark_reset' (重置进度)
+
+    if not sid or p_idx is None or not action:
+        return jsonify({"status": "error", "msg": "参数错误"}), 400
+
+    conn = sqlite3.connect(DB_FILE)
+    c = conn.cursor()
+
+    try:
+        if action == 'mark_done':
+            # 先查询该分P的总时长
+            c.execute("SELECT total_duration FROM parts WHERE series_id=? AND p_index=?", (sid, p_idx))
+            row = c.fetchone()
+            # 如果知道总时长，就设置进度为总时长；如果不知道(为0)，就默认设置一个大于0的值(比如100)表示已看
+            duration = row[0] if row and row[0] > 0 else 0
+            target_time = duration if duration > 0 else 100
+            c.execute("UPDATE parts SET current_time = ? WHERE series_id=? AND p_index=?", (target_time, sid, p_idx))
+
+        elif action == 'mark_reset':
+            # 重置进度为 0
+            c.execute("UPDATE parts SET current_time = 0 WHERE series_id=? AND p_index=?", (sid, p_idx))
+
+        conn.commit()
+        return jsonify({"status": "ok"})
+    except Exception as e:
+        return jsonify({"status": "error", "msg": str(e)}), 500
+    finally:
+        conn.close()
 
 
 @server.route('/api/heartbeat', methods=['POST'])
@@ -349,7 +382,7 @@ def stats_analysis():
                     "pie": {"labels": pie_labels, "values": pie_data}})
 
 
-# 笔记、导出、导入等接口保持原样，直接运行即可
+# 笔记、导出、导入等接口
 @server.route('/api/add_note', methods=['POST'])
 def add_note():
     data = request.json;
