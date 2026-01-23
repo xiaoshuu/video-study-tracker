@@ -148,7 +148,7 @@ To manually mark progress without watching:
 
 ## TODO List
 
-- [ ] Add english support.
+- [x] Add english support.
 
 ---
 
@@ -169,6 +169,7 @@ StudyTracker/
 │   ├── popup.js           # Popup logic control
 │   └── popup.css          # Popup styles
 └── readme.md              # Project Documentation
+```
 
 ## Contributing
 Issues and Pull Requests are welcome! If you find specific Bilibili/YouTube links that aren't recognized, please attach the link in an Issue.
