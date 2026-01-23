@@ -85,7 +85,7 @@ If you want to modify the code, you can run it from the source.
 
 1.  **Clone Repository**
     ```bash
-    git clone [https://github.com/xiaoshuu/video-study-tracker.git](https://github.com/xiaoshuu/video-study-tracker.git)
+    git clone https://github.com/xiaoshuu/video-study-tracker.git
     cd video-study-tracker/software
     ```
 
@@ -107,7 +107,7 @@ If you want to modify the code, you can run it from the source.
 ## 📖 User Guide
 
 ### Scenario 1: Auto-Track Viewing Progress
-1.  Ensure **`StudyTracker.exe`** is running in the background.
+1.  Ensure **`StudyTracker.exe`** is running in the background.(Data is only sent when the software is open; otherwise, it waits until reconnection.)
 2.  Open any **Bilibili** or **YouTube** video in your browser.
 3.  Click the **"Start Recording"** button in the extension popup.
 4.  **Start Learning!**

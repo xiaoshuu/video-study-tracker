@@ -80,7 +80,7 @@
 
 1.  **克隆仓库**
     ```bash
-    git clone [https://github.com/xiaoshuu/video-study-tracker.git](https://github.com/yourusername/video-study-tracker.git)
+    git clone https://github.com/xiaoshuu/video-study-tracker.git
     cd video-study-tracker/software
     ```
 
@@ -100,7 +100,7 @@
 ## 使用指南
 
 ### 场景一：自动追踪观看进度
-1.  确保 **`StudyTracker.exe`** 正在后台运行。
+1.  确保 **`StudyTracker.exe`** 正在后台运行。(如果软件没有运行，数据将被加入队列，直到连接重新建立)
 2.  在浏览器中打开任意 **Bilibili** 或 **YouTube** 视频。
 3.  在插件中，点击 **"开始记录"** 按钮。
 4.  **开始学习！**
