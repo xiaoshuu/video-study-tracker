@@ -59,7 +59,7 @@
 No Python environment required. Download and run.
 
 1.  **Download Software**
-    * Go to the [**Releases Page**](https://github.com/xiaoshuu/video-study-tracker/releases/tag/v1.0) of this repository and download the latest zip package.
+    * Go to the [**Releases Page**](https://github.com/xiaoshuu/video-study-tracker/releases/tag/v1.0.1) of this repository and download the latest zip package.
     * Extract it to any folder **(Ensure the path contains no non-English characters)**.
 
 2.  **Start Software**

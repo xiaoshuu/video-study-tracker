@@ -52,7 +52,7 @@
 无需安装 Python 环境，下载即用。
 
 1.  **下载软件**
-    * 前往本仓库的 [**Releases 页面**](https://github.com/xiaoshuu/video-study-tracker/releases/tag/v1.0) 下载最新版本的压缩包。
+    * 前往本仓库的 [**Releases 页面**](https://github.com/xiaoshuu/video-study-tracker/releases/tag/v1.0.1) 下载最新版本的压缩包。
     * 解压到任意不含中文符号文件夹。
 
 2.  **启动软件**
