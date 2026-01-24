@@ -452,6 +452,33 @@ def add_group():
     conn.close()
     return jsonify({"status": "ok"})
 
+
+@server.route('/api/delete_group', methods=['POST'])
+def delete_group():
+    data = request.json
+    gid = data.get('id')
+
+    # 保护机制：ID 0 (未分类) 绝对不能删
+    if gid == 0:
+        return jsonify({"status": "error", "msg": "默认分类不可删除"}), 400
+
+    conn = sqlite3.connect(DB_FILE)
+    c = conn.cursor()
+    try:
+        # 1. 安全转移：把该组下的所有课程移动到 "未分类" (group_id = 0)
+        c.execute("UPDATE courses SET group_id = 0 WHERE group_id = ?", (gid,))
+
+        # 2. 删除分组
+        c.execute("DELETE FROM groups WHERE id = ?", (gid,))
+
+        conn.commit()
+        return jsonify({"status": "ok"})
+    except Exception as e:
+        conn.rollback()
+        return jsonify({"status": "error", "msg": str(e)}), 500
+    finally:
+        conn.close()
+
 # --- 导出数据 (旧接口保留，但推荐使用 dialog 版本) ---
 @server.route('/api/export_data')
 def export_data():

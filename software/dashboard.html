@@ -96,11 +96,15 @@
         .mc-title { font-weight: bold; font-size: 14px; margin-bottom: 8px; line-height: 1.4; height: 40px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
         .mc-meta { font-size: 12px; color: #636e72; display: flex; justify-content: space-between; }
         .category-box { background: white; border-radius: 15px; padding: 20px; margin-bottom: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
-        .category-header { font-size: 18px; font-weight: bold; margin-bottom: 15px; border-left: 5px solid var(--primary); padding-left: 10px; }
+        .category-header { font-size: 18px; font-weight: bold; margin-bottom: 15px; border-left: 5px solid var(--primary); padding-left: 10px; display: flex; align-items: center; justify-content: space-between; }
         .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
         .group-select { padding: 5px; border-radius: 5px; border: 1px solid #ddd; font-size: 12px; }
         .settings-item { padding: 15px 0; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
         #lang-select { padding: 8px; border-radius: 6px; border: 1px solid #ddd; cursor: pointer; }
+
+        /* 🌟 新增：删除分类按钮样式 */
+        .group-delete-btn { color: #ccc; cursor: pointer; font-size: 14px; margin-right: 10px; padding: 5px; transition: color 0.2s; }
+        .group-delete-btn:hover { color: var(--danger); }
     </style>
 </head>
 <body>
@@ -146,10 +150,10 @@
         </div>
 
         <div id="view-settings" class="view-section">
-            <h2 style="margin-top:0;">⚙️ <span data-i18n="settings_title">设置与数据管理</span></h2>
-            
+            <h2 style="margin-top:0;"><span data-i18n="settings_title">设置与数据管理</span></h2>
+
             <div class="card">
-                <h3>🌐 <span data-i18n="settings_general_title">通用设置</span></h3>
+                <h3><span data-i18n="settings_general_title">通用设置</span></h3>
                 <div class="settings-item">
                     <div>
                         <strong data-i18n="settings_lang_label">语言 / Language</strong>
@@ -163,7 +167,7 @@
             </div>
 
             <div class="card">
-                <h3>💾 <span data-i18n="settings_backup_title">数据备份</span></h3>
+                <h3><span data-i18n="settings_backup_title">数据备份</span></h3>
                 <div class="settings-item">
                     <div><strong data-i18n="settings_export_label">导出数据 (JSON)</strong><div style="font-size:12px; color:#999;" data-i18n="settings_export_desc">备份所有记录和笔记。</div></div>
                     <button class="btn btn-primary" onclick="exportData()"><i class="fas fa-download"></i> <span data-i18n="btn_export">导出</span></button>
@@ -203,16 +207,13 @@
     </div>
 
     <script>
-        // ==========================================
-        // 🌟 国际化 (i18n) 配置
-        // ==========================================
         let currentLang = localStorage.getItem('app_lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en');
         const I18N = {
             zh: {
                 app_title: "学习空间", nav_home: "课程看板", nav_stats: "数据统计", nav_settings: "设置与备份", nav_add_course: "添加课程", nav_new_group: "新建分类",
                 home_heatmap_title: "学习热力图 (近3个月)", home_my_courses: "我的课程", btn_back_home: "返回首页",
                 stats_title: "学习数据分析", stats_trend_title: "近7天专注时长", stats_pie_title: "各分类投入占比",
-                settings_title: "设置与数据管理", 
+                settings_title: "设置与数据管理",
                 settings_general_title: "通用设置", settings_lang_label: "语言 / Language", settings_lang_desc: "切换软件界面语言。",
                 settings_backup_title: "数据备份", settings_export_label: "导出数据 (JSON)", settings_export_desc: "备份所有记录和笔记。", settings_import_label: "导入数据", settings_import_desc: "从备份文件恢复。",
                 btn_export: "导出", btn_import: "导入", btn_cancel: "取消", btn_save: "保存", btn_add: "添加", btn_edit: "编辑", btn_delete_note: "删除笔记", btn_edit_info: "编辑信息", btn_export_md: "导出MD", btn_delete_course: "删课",
@@ -225,14 +226,15 @@
                 detail_progress_title: "全集进度", detail_notes_title: "课程笔记", detail_watched: "已阅",
                 ctx_mark_done: "设为已看", ctx_mark_reset: "重置进度", toast_mark_done: "已标记为看完", toast_mark_reset: "进度已重置", toast_op_failed: "操作失败",
                 detail_progress_hint: "(右键点击方块修改进度)",
-                // 🌟 新增导出相关的多语言提示
-                toast_success_export: "导出成功", toast_cancel_export: "操作已取消", toast_fail_export: "导出失败: ", toast_fail_import: "导入失败: "
+                toast_success_export: "导出成功", toast_cancel_export: "操作已取消", toast_fail_export: "导出失败: ",
+                // 🌟 新增：删除分类提示
+                confirm_delete_group: "删除此分类？(该分类下的课程将自动移动到'未分类'中，不会被删除)", toast_success_group_delete: "分类已删除"
             },
             en: {
                 app_title: "Study Space", nav_home: "Dashboard", nav_stats: "Statistics", nav_settings: "Settings", nav_add_course: "Add Course", nav_new_group: "New Group",
                 home_heatmap_title: "Learning Heatmap (Last 3 Months)", home_my_courses: "My Courses", btn_back_home: "Back to Home",
                 stats_title: "Learning Analytics", stats_trend_title: "7-Day Focus Trend", stats_pie_title: "Category Distribution",
-                settings_title: "Settings & Data", 
+                settings_title: "Settings & Data",
                 settings_general_title: "General Settings", settings_lang_label: "Language / 语言", settings_lang_desc: "Switch interface language.",
                 settings_backup_title: "Data Backup", settings_export_label: "Export Data (JSON)", settings_export_desc: "Backup all records and notes.", settings_import_label: "Import Data", settings_import_desc: "Restore from backup file.",
                 btn_export: "Export", btn_import: "Import", btn_cancel: "Cancel", btn_save: "Save", btn_add: "Add", btn_edit: "Edit", btn_delete_note: "Delete Note", btn_edit_info: "Edit Info", btn_export_md: "Export MD", btn_delete_course: "Delete",
@@ -245,8 +247,9 @@
                 detail_progress_title: "Full Progress", detail_notes_title: "Course Notes", detail_watched: "Watched",
                 ctx_mark_done: "Mark as Done", ctx_mark_reset: "Reset Progress", toast_mark_done: "Marked as watched", toast_mark_reset: "Progress reset", toast_op_failed: "Operation failed",
                 detail_progress_hint: "(Right-click block to change progress)",
-                // 🌟 New export translations
-                toast_success_export: "Export successful", toast_cancel_export: "Operation cancelled", toast_fail_export: "Export failed: ", toast_fail_import: "Import failed: "
+                toast_success_export: "Export successful", toast_cancel_export: "Operation cancelled", toast_fail_export: "Export failed: ",
+                // 🌟 New delete group translations
+                confirm_delete_group: "Delete this category? (Courses will be moved to 'Uncategorized' and will NOT be deleted)", toast_success_group_delete: "Category deleted"
             }
         };
 
@@ -267,15 +270,11 @@
             updateLanguage();
         }
 
-
-        // ==========================================
-        // 原有逻辑代码
-        // ==========================================
         let allData = null;
         let trendChart = null;
         let pieChart = null;
         let updateTimer = null;
-        let isEditing = false; 
+        let isEditing = false;
 
         marked.setOptions({ breaks: true, gfm: true });
 
@@ -328,6 +327,27 @@
             } catch(e) { showToast(t('toast_error_request'), 'error'); }
         }
 
+        // 🌟 新增：删除分类函数
+        async function deleteGroup(id) {
+            if (confirm(t('confirm_delete_group'))) {
+                try {
+                    const res = await fetch('/api/delete_group', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ id: id })
+                    });
+                    const d = await res.json();
+                    if (d.status === 'ok') {
+                        showToast(t('toast_success_group_delete'));
+                        init();
+                    } else {
+                        showToast(d.msg || t('toast_op_failed'), 'error');
+                    }
+                } catch(e) {
+                    showToast(t('toast_error_request'), 'error');
+                }
+            }
+        }
 
         async function init() {
             if (isEditing) return;
@@ -358,7 +378,7 @@
 
         function openDetail(seriesId, switchView=true) {
             const course = allData.courses.find(c => c.series_id === seriesId);
-            if (!course && switchView) return; 
+            if (!course && switchView) return;
             const container = document.getElementById('detail-content');
             document.getElementById('view-detail').dataset.currentId = seriesId;
 
@@ -370,7 +390,7 @@
                 let link = p.url;
                 if (!link) link = course.series_id.startsWith('YT_') ? `https://www.youtube.com/watch?v=${p.bvid||''}` : `https://www.bilibili.com/video/${course.series_id}?p=${p.p_index}`;
                 if (pct > 0 && pct < 0.95 && !link.includes('t=')) link += (link.includes('?') ? '&' : '?') + `t=${Math.floor(p.current_time)}`;
-                
+
                 partsHtml += `<div class="part-block ${status}" onclick="window.open('${link}')" oncontextmenu="showPartContextMenu(event, '${course.series_id}', ${p.p_index}); return false;" onmouseenter="showTooltip(event, '${tip}')" onmouseleave="hideTooltip()" onmousemove="moveTooltip(event)"></div>`;
             });
             partsHtml += '</div>';
@@ -457,8 +477,7 @@
         async function saveNote(id) { const newContent = document.getElementById(`edit-area-${id}`).value; await fetch('/api/update_note', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id: id, content: newContent }) }); isEditing = false; init(); showToast(t('toast_success_note_update')); }
         function cancelEdit(id) { isEditing = false; init(); }
         async function deleteNote(id) { if(confirm(t('confirm_delete_note'))) { await fetch('/api/delete_note', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id: id }) }); init(); showToast(t('toast_success_note_delete')); } }
-        
-        // 🌟 修复后的 JSON 导出函数
+
         async function exportData() {
             const btn = document.querySelector('button[onclick="exportData()"]');
             const originalText = btn.innerHTML;
@@ -483,42 +502,9 @@
             }
         }
 
-        // 🌟 新增导入数据函数
-        async function importData(inputElement) {
-            // 不使用 input file，而是调用原生对话框
-            // 先清空 input，防止重复触发
-            inputElement.value = '';
-            
-            const btn = document.querySelector('button[onclick="document.getElementById(\'file-input\').click()"]');
-            const originalText = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Processing...`;
+        async function importData(input) { if (!input.files[0]) return; const fd = new FormData(); fd.append('file', input.files[0]); if(confirm(t('confirm_import'))) { const res = await fetch('/api/import_data', { method:'POST', body:fd }); showToast(t('toast_success_import')); setTimeout(()=>location.reload(), 1000); } }
 
-            try {
-                const res = await fetch('/api/import_data_dialog', { method: 'POST' });
-                const d = await res.json();
-                
-                if (d.status === 'ok') {
-                    showToast("✅ " + t('toast_success_import'));
-                    // 刷新数据
-                    setTimeout(() => {
-                        init();
-                        showView('home');
-                    }, 1000);
-                } else if (d.status === 'cancel') {
-                    showToast(t('toast_cancel_export'), 'info');
-                } else {
-                    showToast("❌ 导入失败: " + d.msg, 'error');
-                }
-            } catch (e) {
-                showToast(t('toast_error_request'), 'error');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalText;
-            }
-        }
-
-        function copyNotesMarkdown(sid) { 
+        function copyNotesMarkdown(sid) {
             const course = allData.courses.find(x => x.series_id === sid);
             if (!course || !course.notes || course.notes.length === 0) { showToast(t('no_notes'), 'error'); return; }
             let md = `# ${course.title}\n\n`;
@@ -533,18 +519,39 @@
             navigator.clipboard.writeText(md).then(() => showToast(t('toast_success_copy')));
         }
         async function deleteCourse(sid) { if(confirm(t('confirm_delete_course'))) { await fetch('/api/delete_course', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({series_id:sid}) }); showView('home'); init(); showToast(t('toast_success_course_delete')); } }
-        
-        async function renderHeatmap() { 
-            const res = await fetch('/api/stats_analysis'); const data = await res.json(); const map=data.heatmap||{}; const el=document.getElementById('heatmap-container'); el.innerHTML=''; const today=new Date(); 
-            for(let i=90;i>=0;i--){ 
-                const d=new Date(); d.setDate(today.getDate()-i); const s=d.toISOString().split('T')[0]; const v=map[s]||0; let l='level-0'; if(v>45)l='level-3';else if(v>15)l='level-2';else if(v>0)l='level-1'; 
-                const div=document.createElement('div'); div.className=`heatmap-day ${l}`; 
+
+        async function renderHeatmap() {
+            const res = await fetch('/api/stats_analysis'); const data = await res.json(); const map=data.heatmap||{}; const el=document.getElementById('heatmap-container'); el.innerHTML=''; const today=new Date();
+            for(let i=90;i>=0;i--){
+                const d=new Date(); d.setDate(today.getDate()-i); const s=d.toISOString().split('T')[0]; const v=map[s]||0; let l='level-0'; if(v>45)l='level-3';else if(v>15)l='level-2';else if(v>0)l='level-1';
+                const div=document.createElement('div'); div.className=`heatmap-day ${l}`;
                 div.onmouseenter = (e) => showTooltip(e, `${s}: ${v}${t('heatmap_unit')}`);
-                div.onmouseleave = hideTooltip; div.onmousemove = moveTooltip; el.appendChild(div); 
-            } 
+                div.onmouseleave = hideTooltip; div.onmousemove = moveTooltip; el.appendChild(div);
+            }
         }
-        function renderHome() { const el=document.getElementById('home-container'); el.innerHTML=''; allData.groups.forEach(g=>{ const cs=allData.courses.filter(c=>c.group_id===g.id); if(cs.length===0 && g.id!==0)return; let html=''; cs.forEach(c=>{ const t_eps=c.total_episodes||0; const w=c.parts.filter(p=>(p.total_duration>0?p.current_time/p.total_duration:p.current_time)>0.95).length; const pct=t_eps>0?((w/t_eps)*100).toFixed(0):0; 
-            html+=`<div class="mini-card" onclick="openDetail('${c.series_id}',true)"><div class="mc-title" title="${c.title}">${c.title}</div><div class="mc-meta"><span>${w}/${t_eps}${t('episode_unit')}</span><span style="color:var(--primary)">${pct}%</span></div><div style="height:4px;background:#eee;margin-top:10px;"><div style="width:${pct}%;height:100%;background:var(--primary);"></div></div></div>`; }); el.innerHTML+=`<div class="category-box"><div class="category-header">${g.name}</div><div class="course-grid">${html}</div></div>`; }); }
+        function renderHome() {
+            const el=document.getElementById('home-container'); el.innerHTML='';
+            allData.groups.forEach(g=>{
+                const cs=allData.courses.filter(c=>c.group_id===g.id);
+                if(cs.length===0 && g.id!==0) return;
+                let html='';
+                cs.forEach(c=>{
+                    const t_eps=c.total_episodes||0;
+                    const w=c.parts.filter(p=>(p.total_duration>0?p.current_time/p.total_duration:p.current_time)>0.95).length;
+                    const pct=t_eps>0?((w/t_eps)*100).toFixed(0):0;
+                    html+=`<div class="mini-card" onclick="openDetail('${c.series_id}',true)"><div class="mc-title" title="${c.title}">${c.title}</div><div class="mc-meta"><span>${w}/${t_eps}${t('episode_unit')}</span><span style="color:var(--primary)">${pct}%</span></div><div style="height:4px;background:#eee;margin-top:10px;"><div style="width:${pct}%;height:100%;background:var(--primary);"></div></div></div>`;
+                });
+                // 渲染分组标题时，加上删除按钮 (除了默认分组)
+                el.innerHTML+=`
+                <div class="category-box">
+                    <div class="category-header">
+                        <span>${g.name}</span>
+                        ${g.id !== 0 ? `<i class="fas fa-trash group-delete-btn" title="删除分类" onclick="deleteGroup(${g.id})"></i>` : ''}
+                    </div>
+                    <div class="course-grid">${html}</div>
+                </div>`;
+            });
+        }
         
         async function loadStats() { 
             const res=await fetch('/api/stats_analysis'); const d=await res.json(); 
