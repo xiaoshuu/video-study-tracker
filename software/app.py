@@ -27,47 +27,28 @@ DB_FILE = os.path.join(get_executable_dir(), 'study_data.db')
 def init_db():
     conn = sqlite3.connect(DB_FILE)
     c = conn.cursor()
-    c.execute('''CREATE TABLE IF NOT EXISTS courses (
-                 series_id TEXT PRIMARY KEY,
-                 title TEXT,
-                 platform TEXT,
-                 last_updated TEXT,
-                 group_id INTEGER DEFAULT 0,
-                 tags TEXT DEFAULT ''
-                 )''')
-    c.execute('''CREATE TABLE IF NOT EXISTS parts (
-                 series_id TEXT,
-                 p_index INTEGER,
-                 p_title TEXT,
-                 current_time REAL,
-                 total_duration REAL,
-                 url TEXT,
-                 bvid TEXT,
-                 PRIMARY KEY (series_id, p_index)
-                 )''')
-    c.execute('''CREATE TABLE IF NOT EXISTS notes (
-                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                 series_id TEXT,
-                 p_index INTEGER,
-                 timestamp REAL,
-                 content TEXT,
-                 created_at TEXT
-                 )''')
-    c.execute('''CREATE TABLE IF NOT EXISTS daily_stats (
-                 date TEXT PRIMARY KEY,
-                 total_seconds REAL
-                 )''')
-    c.execute('''CREATE TABLE IF NOT EXISTS groups (
-                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                 name TEXT
-                 )''')
-    c.execute("INSERT OR IGNORE INTO groups (id, name) VALUES (0, '未分类')")
-    c.execute("INSERT OR IGNORE INTO groups (id, name) VALUES (1, '编程技术')")
-    # 尝试添加可能缺失的列
-    try:
-        c.execute("ALTER TABLE courses ADD COLUMN tags TEXT DEFAULT ''")
-    except:
-        pass
+    c.execute('''CREATE TABLE IF NOT EXISTS courses (series_id TEXT PRIMARY KEY, title TEXT, platform TEXT, last_updated TEXT, group_id INTEGER DEFAULT 0)''')
+    c.execute('''CREATE TABLE IF NOT EXISTS parts (series_id TEXT, p_index INTEGER, p_title TEXT, current_time REAL, total_duration REAL, url TEXT, bvid TEXT, PRIMARY KEY (series_id, p_index))''')
+    c.execute('''CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY AUTOINCREMENT, series_id TEXT, p_index INTEGER, timestamp REAL, content TEXT, created_at TEXT)''')
+    c.execute('''CREATE TABLE IF NOT EXISTS daily_stats (date TEXT PRIMARY KEY, total_seconds REAL)''')
+    c.execute('''CREATE TABLE IF NOT EXISTS groups (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)''')
+
+    c.execute("INSERT OR IGNORE INTO groups (id, name) VALUES (0, 'Uncategorized')")
+    c.execute("INSERT OR IGNORE INTO groups (id, name) VALUES (1, 'Programming')")
+    
+    # 自动迁移：添加字段
+    try: c.execute("ALTER TABLE courses ADD COLUMN tags TEXT DEFAULT ''")
+    except: pass
+    try: c.execute("ALTER TABLE groups ADD COLUMN sort_order INTEGER DEFAULT 0")
+    except: pass
+    
+    # 自动迁移：给 courses 表添加 sort_order
+    try: 
+        c.execute("ALTER TABLE courses ADD COLUMN sort_order INTEGER DEFAULT 0")
+        # 初始化：按 last_updated 倒序赋予初始顺序，防止顺序乱掉
+        # SQLite 比较简单，这里简单处理，新加的默认0
+    except: pass
+
     conn.commit()
     conn.close()
 
@@ -141,66 +122,70 @@ def manual_add_course():
 
     if not sid: return jsonify({"status": "error", "msg": "无法解析视频 ID"}), 400
 
-    conn = sqlite3.connect(DB_FILE)
-    c = conn.cursor()
-    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
+    conn = sqlite3.connect(DB_FILE); c = conn.cursor(); now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     try:
-        c.execute(
-            "INSERT OR IGNORE INTO courses (series_id, title, platform, last_updated, group_id, tags) VALUES (?, ?, ?, ?, 0, '')",
-            (sid, title, platform, now))
-
+        # 添加新课程时，放到最前面 (sort_order = -1 或者 最小) 
+        # 或者放到最后面，这里我们默认设为0，后续靠排序
+        c.execute("INSERT OR IGNORE INTO courses (series_id, title, platform, last_updated, group_id, tags) VALUES (?, ?, ?, ?, 0, '')", (sid, title, platform, now))
         for page in fetched_pages:
             video_url = f"https://www.bilibili.com/video/{sid}?p={page['p_index']}"
-            c.execute("""
-                INSERT OR IGNORE INTO parts (series_id, p_index, p_title, current_time, total_duration, url, bvid)
-                VALUES (?, ?, ?, 0, ?, ?, '')
-                """, (sid, page['p_index'], page['p_title'], page['duration'], video_url))
-
-        conn.commit()
-        return jsonify({"status": "ok", "series_id": sid, "msg": f"添加成功！已抓取 {len(fetched_pages)} 集"})
-
-    except Exception as e:
-        return jsonify({"status": "error", "msg": str(e)}), 500
-    finally:
-        conn.close()
+            c.execute("INSERT OR IGNORE INTO parts (series_id, p_index, p_title, current_time, total_duration, url, bvid) VALUES (?, ?, ?, 0, ?, ?, '')", (sid, page['p_index'], page['p_title'], page['duration'], video_url))
+        conn.commit(); return jsonify({"status": "ok", "series_id": sid, "msg": f"添加成功！已抓取 {len(fetched_pages)} 集"})
+    except Exception as e: return jsonify({"status": "error", "msg": str(e)}), 500
+    finally: conn.close()
 
 # --- API: 获取首页数据 ---
 @server.route('/api/data')
 def get_data():
-    conn = sqlite3.connect(DB_FILE)
-    conn.row_factory = sqlite3.Row
-    c = conn.cursor()
+    conn = sqlite3.connect(DB_FILE); conn.row_factory = sqlite3.Row; c = conn.cursor()
     today = datetime.datetime.now().strftime("%Y-%m-%d")
-    
-    c.execute("SELECT total_seconds FROM daily_stats WHERE date=?", (today,))
-    r = c.fetchone()
+    c.execute("SELECT total_seconds FROM daily_stats WHERE date=?", (today,)); r = c.fetchone()
     today_seconds = r['total_seconds'] if r else 0
     
-    c.execute("SELECT * FROM groups")
+    c.execute("SELECT * FROM groups ORDER BY sort_order ASC"); 
     groups = [dict(row) for row in c.fetchall()]
     
-    c.execute("SELECT * FROM courses ORDER BY last_updated DESC")
+    # 🌟 修改：先按 sort_order 升序，如果顺序一样(比如都是0)，再按最后更新时间降序
+    c.execute("SELECT * FROM courses ORDER BY sort_order ASC, last_updated DESC"); 
     raw_courses = [dict(row) for row in c.fetchall()]
-    full_courses = []
     
+    full_courses = []
     for course in raw_courses:
         item = dict(course)
         item['tags'] = item['tags'] if item['tags'] else ""
-        
         c.execute("SELECT * FROM parts WHERE series_id=? ORDER BY p_index ASC", (course['series_id'],))
         parts = [dict(row) for row in c.fetchall()]
         item['parts'] = parts
         item['total_episodes'] = len(parts)
         item['total_watched_seconds'] = sum([p['current_time'] for p in parts])
-        
-        c.execute("SELECT * FROM notes WHERE series_id=? ORDER BY p_index ASC, timestamp ASC", (course['series_id'],))
-        item['notes'] = [dict(row) for row in c.fetchall()]
-        
+        c.execute("SELECT * FROM notes WHERE series_id=? ORDER BY p_index ASC, timestamp ASC", (course['series_id'],)); item['notes'] = [dict(row) for row in c.fetchall()]
         full_courses.append(item)
-    
     conn.close()
     return jsonify({"today_seconds": today_seconds, "groups": groups, "courses": full_courses})
+
+@server.route('/api/reorder_groups', methods=['POST'])
+def reorder_groups():
+    new_order_ids = request.json.get('ids', [])
+    conn = sqlite3.connect(DB_FILE); c = conn.cursor()
+    try:
+        for index, gid in enumerate(new_order_ids):
+            c.execute("UPDATE groups SET sort_order = ? WHERE id = ?", (index, gid))
+        conn.commit(); return jsonify({"status": "ok"})
+    except Exception as e: return jsonify({"status": "error", "msg": str(e)}), 500
+    finally: conn.close()
+
+@server.route('/api/reorder_courses', methods=['POST'])
+def reorder_courses():
+    # 接收 series_id 的列表
+    new_order_sids = request.json.get('sids', [])
+    conn = sqlite3.connect(DB_FILE); c = conn.cursor()
+    try:
+        # 在该分组内，重新分配 sort_order
+        for index, sid in enumerate(new_order_sids):
+            c.execute("UPDATE courses SET sort_order = ? WHERE series_id = ?", (index, sid))
+        conn.commit(); return jsonify({"status": "ok"})
+    except Exception as e: return jsonify({"status": "error", "msg": str(e)}), 500
+    finally: conn.close()
 
 # --- API: 更新课程元数据 (手动编辑) ---
 @server.route('/api/update_course_meta', methods=['POST'])
@@ -447,7 +432,13 @@ def update_group():
 def add_group():
     data = request.json
     conn = sqlite3.connect(DB_FILE)
-    conn.execute("INSERT INTO groups (name) VALUES (?)", (data['name'],))
+    c = conn.cursor()
+    # 获取当前最大序号
+    c.execute("SELECT MAX(sort_order) FROM groups")
+    max_order = c.fetchone()[0]
+    if max_order is None: max_order = 0
+    
+    c.execute("INSERT INTO groups (name, sort_order) VALUES (?, ?)", (data['name'], max_order + 1))
     conn.commit()
     conn.close()
     return jsonify({"status": "ok"})

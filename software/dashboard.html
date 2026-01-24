@@ -41,7 +41,7 @@
         .detail-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .parts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(35px, 1fr)); gap: 6px; }
         .part-block { height: 10px; background: #dfe6e9; border-radius: 3px; cursor: pointer; position: relative; transition: 0.1s; }
-        .part-block.done { background: #00b894; }
+        .part-block.done { background: #00b894; } 
         .part-block.watching { background: #fdcb6e; }
         .part-block:hover { transform: scale(1.3); z-index: 10; border: 1px solid #aaa; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
         #context-menu { position: fixed; z-index: 10000; width: 140px; background: white; border-radius: 8px; box-shadow: 0 5px 20px rgba(0,0,0,0.15); padding: 6px 0; display: none; border: 1px solid #eee; overflow: hidden;}
@@ -66,7 +66,7 @@
         .note-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
         .note-time { color: var(--primary); font-weight: bold; cursor: pointer; background: rgba(108, 92, 231, 0.1); padding: 4px 8px; border-radius: 4px; font-size: 12px; }
         .note-content { color: #2d3436; line-height: 1.8; font-size: 15px; }
-        .note-content br { display: block; content: ""; margin-top: 5px; }
+        .note-content br { display: block; content: ""; margin-top: 5px; } 
         .note-editor textarea { width: 100%; height: 120px; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-family: inherit; margin-bottom: 10px; resize: vertical; line-height: 1.5; }
         .editor-actions { display: flex; gap: 10px; justify-content: flex-end; }
         .heatmap-grid { display: flex; flex-wrap: wrap; gap: 4px; max-width: 900px; }
@@ -75,18 +75,26 @@
         .level-0 { background: #ebedf0; } .level-1 { background: #9be9a8; } .level-2 { background: #40c463; } .level-3 { background: #216e39; }
         .stats-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
         .chart-box { height: 350px; }
-        .mini-card { background: var(--bg); border-radius: 10px; padding: 15px; cursor: pointer; transition: 0.2s; border: 1px solid transparent; }
+        .mini-card { background: var(--bg); border-radius: 10px; padding: 15px; cursor: pointer; transition: 0.2s; border: 1px solid transparent; position: relative; }
         .mini-card:hover { transform: translateY(-3px); background: white; border-color: var(--primary); box-shadow: 0 5px 15px rgba(108, 92, 231, 0.1); }
         .mc-title { font-weight: bold; font-size: 14px; margin-bottom: 8px; line-height: 1.4; height: 40px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
         .mc-meta { font-size: 12px; color: #636e72; display: flex; justify-content: space-between; }
         .category-box { background: white; border-radius: 15px; padding: 20px; margin-bottom: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
-        .category-header { font-size: 18px; font-weight: bold; margin-bottom: 15px; border-left: 5px solid var(--primary); padding-left: 10px; display: flex; align-items: center; justify-content: space-between; }
+        .category-header { font-size: 18px; font-weight: bold; margin-bottom: 15px; border-left: 5px solid var(--primary); padding-left: 10px; display: flex; justify-content: space-between; align-items: center; }
         .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
         .group-select { padding: 5px; border-radius: 5px; border: 1px solid #ddd; font-size: 12px; }
         .settings-item { padding: 15px 0; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
         #lang-select { padding: 8px; border-radius: 6px; border: 1px solid #ddd; cursor: pointer; }
-        .group-delete-btn { color: #ccc; cursor: pointer; font-size: 14px; margin-right: 10px; padding: 5px; transition: color 0.2s; }
+        .group-delete-btn { color: #ccc; cursor: pointer; font-size: 14px; margin-left: 10px; padding: 5px; transition: color 0.2s; }
         .group-delete-btn:hover { color: var(--danger); }
+        .group-move-btn { color: #ccc; cursor: pointer; font-size: 14px; margin-left: 5px; padding: 5px; transition: color 0.2s; }
+        .group-move-btn:hover { color: var(--primary); }
+        
+        /* 🌟 新增：课程移动按钮样式 (悬浮显示) */
+        .card-actions { position: absolute; top: 10px; right: 10px; display: none; gap: 5px; }
+        .mini-card:hover .card-actions { display: flex; }
+        .btn-move-course { width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,0.05); color: #666; display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; transition: 0.2s; }
+        .btn-move-course:hover { background: var(--primary); color: white; }
     </style>
 </head>
 <body>
@@ -210,7 +218,8 @@
                 detail_progress_hint: "(右键点击方块修改进度)",
                 toast_success_export: "导出成功", toast_cancel_export: "操作已取消", toast_fail_export: "导出失败: ",
                 confirm_delete_group: "删除此分类？(该分类下的课程将自动移动到'未分类'中，不会被删除)", toast_success_group_delete: "分类已删除",
-                empty_group_hint: "暂无课程"
+                empty_group_hint: "暂无课程",
+                move_up: "上移", move_down: "下移", move_left: "前移", move_right: "后移"
             },
             en: {
                 app_title: "Study Space", nav_home: "Dashboard", nav_stats: "Statistics", nav_settings: "Settings", nav_add_course: "Add Course", nav_new_group: "New Group",
@@ -231,7 +240,8 @@
                 detail_progress_hint: "(Right-click block to change progress)",
                 toast_success_export: "Export successful", toast_cancel_export: "Operation cancelled", toast_fail_export: "Export failed: ",
                 confirm_delete_group: "Delete this category? (Courses will be moved to 'Uncategorized' and will NOT be deleted)", toast_success_group_delete: "Category deleted",
-                empty_group_hint: "No courses yet"
+                empty_group_hint: "No courses yet",
+                move_up: "Move Up", move_down: "Move Down", move_left: "Move Left", move_right: "Move Right"
             }
         };
 
@@ -328,6 +338,45 @@
                     showToast(t('toast_error_request'), 'error');
                 }
             }
+        }
+        
+        async function moveGroup(index, direction) {
+            const groups = allData.groups;
+            if (direction === 'up' && index > 0) {
+                const temp = groups[index]; groups[index] = groups[index - 1]; groups[index - 1] = temp;
+            } else if (direction === 'down' && index < groups.length - 1) {
+                const temp = groups[index]; groups[index] = groups[index + 1]; groups[index + 1] = temp;
+            } else { return; }
+            const newIds = groups.map(g => g.id);
+            try {
+                const res = await fetch('/api/reorder_groups', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ ids: newIds }) });
+                const d = await res.json();
+                if (d.status === 'ok') { init(); } else { showToast("排序失败", 'error'); }
+            } catch(e) { showToast("排序请求失败", 'error'); }
+        }
+        
+        // 🌟 新增：移动课程函数
+        async function moveCourse(groupIndex, courseIndex, direction) {
+            // 获取当前分组下的所有课程
+            const group = allData.groups[groupIndex];
+            const courses = allData.courses.filter(c => c.group_id === group.id);
+            
+            if (direction === 'left' && courseIndex > 0) {
+                const temp = courses[courseIndex]; courses[courseIndex] = courses[courseIndex - 1]; courses[courseIndex - 1] = temp;
+            } else if (direction === 'right' && courseIndex < courses.length - 1) {
+                const temp = courses[courseIndex]; courses[courseIndex] = courses[courseIndex + 1]; courses[courseIndex + 1] = temp;
+            } else { return; }
+            
+            // 提交新顺序给后端 (只提交 series_id 列表)
+            const newSids = courses.map(c => c.series_id);
+            try {
+                const res = await fetch('/api/reorder_courses', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ sids: newSids })
+                });
+                const d = await res.json();
+                if (d.status === 'ok') { init(); } else { showToast("课程排序失败", 'error'); }
+            } catch(e) { showToast("请求失败", 'error'); }
         }
 
         async function init() {
@@ -458,47 +507,9 @@
         async function saveNote(id) { const newContent = document.getElementById(`edit-area-${id}`).value; await fetch('/api/update_note', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id: id, content: newContent }) }); isEditing = false; init(); showToast(t('toast_success_note_update')); }
         function cancelEdit(id) { isEditing = false; init(); }
         async function deleteNote(id) { if(confirm(t('confirm_delete_note'))) { await fetch('/api/delete_note', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id: id }) }); init(); showToast(t('toast_success_note_delete')); } }
-
-        async function exportData() {
-            const btn = document.querySelector('button[onclick="exportData()"]');
-            const originalText = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Processing...`;
-
-            try {
-                const res = await fetch('/api/export_data_dialog', { method: 'POST' });
-                const d = await res.json();
-                if (d.status === 'ok') {
-                    showToast("✅ " + t('toast_success_export'));
-                } else if (d.status === 'cancel') {
-                    showToast(t('toast_cancel_export'), 'info');
-                } else {
-                     showToast("❌ " + t('toast_fail_export') + d.msg, 'error');
-                }
-            } catch (e) {
-                showToast(t('toast_error_request'), 'error');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalText;
-            }
-        }
-
+        function exportData() { window.location.href = '/api/export_data'; }
         async function importData(input) { if (!input.files[0]) return; const fd = new FormData(); fd.append('file', input.files[0]); if(confirm(t('confirm_import'))) { const res = await fetch('/api/import_data', { method:'POST', body:fd }); showToast(t('toast_success_import')); setTimeout(()=>location.reload(), 1000); } }
-
-        function copyNotesMarkdown(sid) {
-            const course = allData.courses.find(x => x.series_id === sid);
-            if (!course || !course.notes || course.notes.length === 0) { showToast(t('no_notes'), 'error'); return; }
-            let md = `# ${course.title}\n\n`;
-            const sortedNotes = [...course.notes].sort((a, b) => { if (a.p_index !== b.p_index) return a.p_index - b.p_index; return a.timestamp - b.timestamp; });
-            sortedNotes.forEach(n => {
-                const timeStr = new Date(n.timestamp * 1000).toISOString().substr(11, 8);
-                const part = course.parts.find(p => p.p_index === n.p_index);
-                let link = part ? part.url : '';
-                if (link) { link = link.replace(/[?&]t=\d+/, '') + (link.includes('?') ? '&' : '?') + `t=${Math.floor(n.timestamp)}`; }
-                md += `- P${n.p_index} [${timeStr}](${link}): ${n.content}\n`;
-            });
-            navigator.clipboard.writeText(md).then(() => showToast(t('toast_success_copy')));
-        }
+        function copyNotesMarkdown(sid) { const c=allData.courses.find(x=>x.series_id===sid); let md=`# ${c.title}\n`; c.notes.forEach(n=>{ md+=`- [${new Date(n.timestamp*1000).toISOString().substr(11,8)}](${n.url||''}): ${n.content}\n`; }); navigator.clipboard.writeText(md).then(()=>showToast(t('toast_success_copy'))); }
         async function deleteCourse(sid) { if(confirm(t('confirm_delete_course'))) { await fetch('/api/delete_course', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({series_id:sid}) }); showView('home'); init(); showToast(t('toast_success_course_delete')); } }
 
         async function renderHeatmap() {
@@ -510,32 +521,55 @@
                 div.onmouseleave = hideTooltip; div.onmousemove = moveTooltip; el.appendChild(div);
             }
         }
-
-        function renderHome() {
-            const el = document.getElementById('home-container');
-            el.innerHTML = '';
-
-            allData.groups.forEach(g => {
-                const cs = allData.courses.filter(c => c.group_id === g.id);
-
-                // 移除：if(cs.length===0 && g.id!==0) return;
-
-                let html = '';
+        
+        // 🌟 核心：renderHome 函数 (带排序按钮 - 包含分组和课程)
+        function renderHome() { 
+            const el = document.getElementById('home-container'); 
+            el.innerHTML = ''; 
+            
+            allData.groups.forEach((g, gIndex) => { 
+                const cs = allData.courses.filter(c => c.group_id === g.id); 
+                
+                let html = ''; 
                 if (cs.length > 0) {
-                    cs.forEach(c => {
-                        const t_eps = c.total_episodes || 0;
-                        const w = c.parts.filter(p => (p.total_duration > 0 ? p.current_time / p.total_duration : p.current_time) > 0.95).length;
-                        const pct = t_eps > 0 ? ((w / t_eps) * 100).toFixed(0) : 0;
-                        html += `<div class="mini-card" onclick="openDetail('${c.series_id}',true)"><div class="mc-title" title="${c.title}">${c.title}</div><div class="mc-meta"><span>${w}/${t_eps}${t('episode_unit')}</span><span style="color:var(--primary)">${pct}%</span></div><div style="height:4px;background:#eee;margin-top:10px;"><div style="width:${pct}%;height:100%;background:var(--primary);"></div></div></div>`;
+                    cs.forEach((c, cIndex) => { 
+                        const t_eps = c.total_episodes || 0; 
+                        const w = c.parts.filter(p => (p.total_duration > 0 ? p.current_time / p.total_duration : p.current_time) > 0.95).length; 
+                        const pct = t_eps > 0 ? ((w / t_eps) * 100).toFixed(0) : 0; 
+                        
+                        // 🌟 添加课程左右移动按钮
+                        let courseMoveBtns = '';
+                        if (cs.length > 1) {
+                            if (cIndex > 0) courseMoveBtns += `<div class="btn-move-course" title="${t('move_left')}" onclick="event.stopPropagation(); moveCourse(${gIndex}, ${cIndex}, 'left')"><i class="fas fa-chevron-left"></i></div>`;
+                            if (cIndex < cs.length - 1) courseMoveBtns += `<div class="btn-move-course" title="${t('move_right')}" onclick="event.stopPropagation(); moveCourse(${gIndex}, ${cIndex}, 'right')"><i class="fas fa-chevron-right"></i></div>`;
+                        }
+
+                        html += `
+                        <div class="mini-card" onclick="openDetail('${c.series_id}',true)">
+                            <div class="card-actions">${courseMoveBtns}</div>
+                            <div class="mc-title" title="${c.title}">${c.title}</div>
+                            <div class="mc-meta"><span>${w}/${t_eps}${t('episode_unit')}</span><span style="color:var(--primary)">${pct}%</span></div>
+                            <div style="height:4px;background:#eee;margin-top:10px;"><div style="width:${pct}%;height:100%;background:var(--primary);"></div></div>
+                        </div>`; 
                     });
                 } else {
                     html = `<div style="color:#ccc; font-size:13px; padding:10px; font-style:italic;">${t('empty_group_hint')}</div>`;
                 }
 
+                // 添加分组排序按钮
+                let groupMoveBtns = '';
+                if (allData.groups.length > 1) {
+                    if (gIndex > 0) groupMoveBtns += `<i class="fas fa-arrow-up group-move-btn" title="${t('move_up')}" onclick="moveGroup(${gIndex}, 'up')"></i>`;
+                    if (gIndex < allData.groups.length - 1) groupMoveBtns += `<i class="fas fa-arrow-down group-move-btn" title="${t('move_down')}" onclick="moveGroup(${gIndex}, 'down')"></i>`;
+                }
+
                 el.innerHTML += `
                 <div class="category-box">
                     <div class="category-header">
-                        <span>${g.name}</span>
+                        <div style="display:flex; align-items:center;">
+                            <span>${g.name}</span>
+                            ${groupMoveBtns}
+                        </div>
                         ${g.id !== 0 ? `<i class="fas fa-trash group-delete-btn" title="${t('btn_delete_course')}" onclick="deleteGroup(${g.id})"></i>` : ''}
                     </div>
                     <div class="course-grid">${html}</div>
