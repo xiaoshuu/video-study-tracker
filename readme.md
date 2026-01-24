@@ -20,7 +20,7 @@
 
 ### Built with AI Assistance
 
-![App Screenshot](image/main.png)
+![App Screenshot](image/main_en.png)
 
 ---
 
@@ -34,7 +34,7 @@
 * **Smart Course Aggregation**
     * Say goodbye to scattered viewing history. The system automatically aggregates videos into structured courses.
     * **Visual Progress Bar**: Pixel-style progress display for episodes, letting you see at a glance what you haven't watched and what is currently in progress.
-    ![Detail Screenshot](image/detail.png)
+    ![Detail Screenshot](image/detail_en.png)
 
 * **Immersive Note System**
     * **Timestamp Anchors**: Quickly record ideas via the browser extension; notes automatically attach the video timestamp.
@@ -44,7 +44,7 @@
 * **Learning Data Analysis**
     * **Heatmap**: Visually display your learning intensity over the past three months.
     * **Multi-dimensional Statistics**: Provides charts for "Today's Focus Trend" and "Category Investment Ratio".
-    ![Data Screenshot](image/data.png)
+    ![Data Screenshot](image/data_en.png)
 
 * **Management Functions**
     * Manually add courses / Edit metadata / Custom Tags.
