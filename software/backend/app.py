@@ -9,12 +9,16 @@ import requests
 import os
 import sys
 import json
+import socket
+import logging
+import traceback
+import time
 
 def get_resource_path(relative_path):
     """ 获取资源的绝对路径，兼容开发环境和打包后的 EXE 环境 """
     if hasattr(sys, '_MEIPASS'):
         return os.path.join(sys._MEIPASS, relative_path)
-    return os.path.join(os.path.abspath("."), relative_path)
+    return os.path.join(os.path.abspath(".."), relative_path)
 
 def get_executable_dir():
     """ 获取 EXE 所在的真实目录 (用于存放数据库) """
@@ -272,10 +276,7 @@ def heartbeat():
         c = conn.cursor()
         now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         today = datetime.datetime.now().strftime("%Y-%m-%d")
-        
-        # 🌟 修复 Bug 2：防止自动抓取的标题覆盖用户手动编辑的标题
-        # 逻辑：只有当数据库里的标题是 "占位符" 时，才允许自动更新。
-        # 占位符包括: 包含"未知"、包含"新添加"、包含"待同步"
+
         c.execute("""
             INSERT INTO courses (series_id, title, platform, last_updated, group_id, tags) 
             VALUES (?, ?, ?, ?, 0, '') 
@@ -566,15 +567,68 @@ def import_data_dialog():
 
 @server.route('/')
 def index():
-    html_path = get_resource_path('dashboard.html')
+    html_path = get_resource_path('templates/dashboard.html')
     with open(html_path, 'r', encoding='utf-8') as f: return f.read()
 
-def start_server():
-    server.run(port=8899, threaded=True, debug=False, use_reloader=False)
+def get_free_port():
+    """ 寻找一个空闲端口 """
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(('', 0)) # 绑定到 0，OS 会自动分配一个空闲端口
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        return s.getsockname()[1]
+
+def verify_server_ready(port):
+    """ 轮询检测后端是否启动成功 """
+    url = f"http://127.0.0.1:{port}/api/data" # 检测一个轻量接口
+    for _ in range(50): # 尝试 50 次，每次 0.1 秒，共 5 秒
+        try:
+            requests.get(url, timeout=1)
+            return True
+        except:
+            time.sleep(0.1)
+    return False
+
+def start_server(port):
+    try:
+        logging.info(f"Attempting to start server on port {port}...") 
+        server.run(port=port, threaded=True, debug=False, use_reloader=False)
+    except Exception as e:
+        error_msg = f"Server Startup Failed: {str(e)}\n{traceback.format_exc()}"
+        logging.error(error_msg)
+        print(error_msg)
 
 if __name__ == '__main__':
-    t = threading.Thread(target=start_server)
-    t.daemon = True
-    t.start()
-    webview.create_window("学习空间", "http://127.0.0.1:8899", width=1200, height=800)
-    webview.start()
+    # 配置日志
+    log_path = os.path.join(get_executable_dir(), 'error.log')
+    logging.basicConfig(
+        filename=log_path,
+        level=logging.INFO,
+        format='%(asctime)s - %(levelname)s - %(message)s'
+    )
+
+    try:
+        # 1. 获取一个确定的空闲端口
+        free_port = get_free_port()
+        
+        # 2. 启动 Flask (传入这个端口)
+        t = threading.Thread(target=start_server, args=(free_port,))
+        t.daemon = True
+        t.start()
+        
+        # 3. 延迟启动窗口逻辑
+        def delayed_start(window):
+            # 等待后端就绪
+            if verify_server_ready(free_port):
+                # 后端好了，跳转到主页
+                window.load_url(f"http://127.0.0.1:{free_port}")
+            else:
+                window.load_html("<h1>启动失败</h1><p>无法连接到后台服务，请联系开发者。</p>")
+
+        # 4. 创建窗口，先显示 Loading
+        window = webview.create_window("学习空间", html="<h1 style='text-align:center; margin-top: 20%; font-family: sans-serif;'>正在初始化数据库...</h1>", width=1200, height=800)
+        webview.start(func=delayed_start, args=(window,))
+        
+    except Exception as e:
+        error_msg = f"Main Process Error: {str(e)}\n{traceback.format_exc()}"
+        logging.error(error_msg)
+        print(error_msg)

@@ -90,7 +90,7 @@
         .group-move-btn { color: #ccc; cursor: pointer; font-size: 14px; margin-left: 5px; padding: 5px; transition: color 0.2s; }
         .group-move-btn:hover { color: var(--primary); }
         
-        /* 🌟 新增：课程移动按钮样式 (悬浮显示) */
+        /* 课程移动按钮样式 (悬浮显示) */
         .card-actions { position: absolute; top: 10px; right: 10px; display: none; gap: 5px; }
         .mini-card:hover .card-actions { display: flex; }
         .btn-move-course { width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,0.05); color: #666; display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; transition: 0.2s; }
@@ -522,7 +522,7 @@
             }
         }
         
-        // 🌟 核心：renderHome 函数 (带排序按钮 - 包含分组和课程)
+        // 带排序按钮 - 包含分组和课程
         function renderHome() { 
             const el = document.getElementById('home-container'); 
             el.innerHTML = ''; 
@@ -537,7 +537,7 @@
                         const w = c.parts.filter(p => (p.total_duration > 0 ? p.current_time / p.total_duration : p.current_time) > 0.95).length; 
                         const pct = t_eps > 0 ? ((w / t_eps) * 100).toFixed(0) : 0; 
                         
-                        // 🌟 添加课程左右移动按钮
+                        // 添加课程左右移动按钮
                         let courseMoveBtns = '';
                         if (cs.length > 1) {
                             if (cIndex > 0) courseMoveBtns += `<div class="btn-move-course" title="${t('move_left')}" onclick="event.stopPropagation(); moveCourse(${gIndex}, ${cIndex}, 'left')"><i class="fas fa-chevron-left"></i></div>`;
